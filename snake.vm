@@ -1,0 +1,84 @@
+# Cell = y * 30 + x. Body stored head first.
+start:
+0 set state  0 set score  1 set dir  5 set len
+0 315 write 1 314 write 2 313 write 3 312 write 4 311 write
+322 set food
+loop:
+wait
+input set key
+get key 6 eq jz check
+jump start
+check:
+get state 3 lt jz loop
+get key 5 eq jz steer
+get state 1 eq jz resume
+2 set state jump loop
+resume:
+1 set state jump loop
+steer:
+get state 2 eq jz active
+jump loop
+active:
+get key jz tick
+1 set state
+get key 1 sub set next
+get next 2 add 4 mod get dir eq jz turn
+jump tick
+turn:
+get next set dir
+tick:
+get state jz loop
+0 read set pos
+get dir 0 eq jz east
+get pos 30 lt jz up
+jump lose
+up:
+get pos 30 sub set pos jump moved
+east:
+get dir 1 eq jz south
+get pos 30 mod 29 eq jz right
+jump lose
+right:
+get pos 1 add set pos jump moved
+south:
+get dir 2 eq jz west
+get pos 30 add set pos
+get pos 600 lt jz lose
+jump moved
+west:
+get pos 30 mod jz lose
+get pos 1 sub set pos
+moved:
+# The tail leaves its cell unless eating.
+get pos get food eq set eat
+get len 1 sub get eat add set i
+scan:
+get i jz shift
+get i 1 sub set i
+get i read get pos eq jz scan
+jump lose
+shift:
+get len get eat add set len
+get len 1 sub set i
+copy:
+get i jz head
+get i get i 1 sub read write
+get i 1 sub set i jump copy
+head:
+0 get pos write
+get eat jz loop
+get score 1 add set score
+get len 600 eq jz spawn
+4 set state jump loop
+spawn:
+600 rand set food
+retry:
+0 set i
+free:
+get i get len lt jz loop
+get i read get food eq jz advance
+get food 1 add 600 mod set food jump retry
+advance:
+get i 1 add set i jump free
+lose:
+3 set state jump loop

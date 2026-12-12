@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro Snake</title>
+<style>
+body{margin:0;background:#040c12;color:#d7f9e9;display:grid;min-height:100svh;place-items:center;font:16px monospace}
+main{width:min(96vw,672px,calc((100svh - 120px)*1.235));text-align:center}
+canvas{width:100%;image-rendering:pixelated;box-shadow:0 0 42px #16413966}
+nav{display:flex;gap:5px;margin:12px 0;justify-content:center;flex-wrap:wrap}
+button{color:#71f797;background:#10252b;border:1px solid #347065;border-radius:6px;min-width:42px;height:44px;font:bold 16px monospace;touch-action:manipulation;cursor:pointer}
+button:active{background:#347065}
+</style>
+<main><canvas width="336" height="272"></canvas>
+<nav><button>↑</button><button>→</button><button>↓</button><button>←</button><button>Старт / Пауза</button><button>Сброс</button></nav>
+<output></output></main>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d');
+let key=0;
+document.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>key=i+1);
+onkeydown=e=>{
+ const k=({KeyW:1,KeyD:2,KeyS:3,KeyA:4})[e.code] || ['ArrowUp','ArrowRight','ArrowDown','ArrowLeft','Space','KeyR'].indexOf(e.code)+1;
+ if(k){e.preventDefault();if(!e.repeat)key=k}
+};
+WebAssembly.instantiate(Uint8Array.from(atob('WASM_DATA'),x=>x.charCodeAt(0))).then(({instance})=>{
+ const {memory,frame}=instance.exports;
+ function draw(){
+  const p=frame(key,Date.now());key=0;
+  if(!p){document.querySelector('output').value='Ошибка ВМ';return}
+  ctx.putImageData(new ImageData(new Uint8ClampedArray(memory.buffer,p,336*272*4),336,272),0,0);
+  setTimeout(draw,125);
+ }
+ draw();
+}).catch(e=>document.querySelector('output').value=e.message);
+</script></html>
