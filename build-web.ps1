@@ -6,8 +6,8 @@ New-Item -ItemType Directory -Force -Path $cache | Out-Null
 
 function Get-VerifiedDownload($url, $file, $sha256) {
     Write-Host "Downloading $url"
-    & curl.exe -fSL --retry 2 -o "$file.part" $url
-    if ($LASTEXITCODE -ne 0) { throw "Download failed. Check your connection or install Node.js and Zig in PATH." }
+    & curl.exe -fsSL --retry 2 -o "$file.part" $url
+    if ($LASTEXITCODE -ne 0) { throw "Download failed: $url" }
     if ((Get-FileHash -LiteralPath "$file.part" -Algorithm SHA256).Hash -ne $sha256) {
         throw "SHA-256 mismatch for $url"
     }
@@ -32,4 +32,4 @@ if (!$zig) {
     }
 }
 & $node build-web.js $zig
-exit $LASTEXITCODE
+if ($LASTEXITCODE -ne 0) { throw "Web build failed." }
