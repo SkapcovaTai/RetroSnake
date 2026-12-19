@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Retro Snake — играть в Edge",
+      "type": "msedge",
+      "request": "launch",
+      "file": "${workspaceFolder}/dist/RetroSnake.html"
+    },
+    {
+      "name": "Retro Snake — играть в Chrome",
+      "type": "chrome",
+      "request": "launch",
+      "file": "${workspaceFolder}/dist/RetroSnake.html"
+    }
+  ]
+}

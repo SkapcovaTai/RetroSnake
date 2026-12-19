@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Retro Snake — запустить Windows x64",
+      "type": "process",
+      "command": "${workspaceFolder}/dist/windows-x86_64/RetroSnake.exe",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "Retro Snake — запустить Windows x86",
+      "type": "process",
+      "command": "${workspaceFolder}/dist/windows-x86/RetroSnake.exe",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+*.zip
+.idea/
+__pycache__/
+/RetroSnake-WASD/
+/Памятка*.txt

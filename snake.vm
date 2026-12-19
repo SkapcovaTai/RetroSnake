@@ -1,84 +1,105 @@
-# Cell = y * 30 + x. Body stored head first.
+# Клетка = y × 30 + x. В массиве тела индекс 0 соответствует голове.
+# Состояния: 0 — ожидание, 1 — игра, 2 — пауза, 3 — проигрыш, 4 — победа.
 start:
 0 set state  0 set score  1 set dir  5 set len
+# Пять клеток в центре поля. WRITE принимает индекс сегмента и номер клетки.
 0 315 write 1 314 write 2 313 write 3 312 write 4 311 write
 322 set food
+# WAIT возвращает управление ядру. На следующем такте INPUT получает команду.
 loop:
 wait
 input set key
+# Код 6 (R) сбрасывает игру даже после поражения или победы.
 get key 6 eq jz check
 jump start
+# JZ переходит по метке при нуле. После завершения партии ждём сброс.
 check:
 get state 3 lt jz loop
+# Пробел (5) запускает игру или переключает паузу.
 get key 5 eq jz steer
 get state 1 eq jz resume
 2 set state jump loop
 resume:
 1 set state jump loop
+# Во время паузы игнорируем команды движения.
 steer:
 get state 2 eq jz active
 jump loop
+# Без ввода продолжаем ход. Направления 0–3 идут от севера по часовой стрелке.
 active:
 get key jz tick
 1 set state
 get key 1 sub set next
+# Разница в два шага по кругу означает запрещённый разворот на 180 градусов.
 get next 2 add 4 mod get dir eq jz turn
 jump tick
 turn:
 get next set dir
+# В ожидании остаёмся на месте. Иначе читаем позицию головы.
 tick:
 get state jz loop
 0 read set pos
 get dir 0 eq jz east
+# Проверяем верхний край перед вычитанием ширины строки.
 get pos 30 lt jz up
 jump lose
 up:
 get pos 30 sub set pos jump moved
+# В столбце 29 шаг вправо перенёс бы голову на новую строку.
 east:
 get dir 1 eq jz south
 get pos 30 mod 29 eq jz right
 jump lose
 right:
 get pos 1 add set pos jump moved
+# После шага вниз номер клетки должен оставаться меньше 600.
 south:
 get dir 2 eq jz west
 get pos 30 add set pos
 get pos 600 lt jz lose
 jump moved
+# Нулевой остаток означает левую границу.
 west:
 get pos 30 mod jz lose
 get pos 1 sub set pos
 moved:
-# The tail leaves its cell unless eating.
+# При росте проверяем всё тело. В обычный ход последняя клетка хвоста освобождается.
 get pos get food eq set eat
 get len 1 sub get eat add set i
+# Сравниваем будущую позицию головы с телом до изменения массива.
 scan:
 get i jz shift
 get i 1 sub set i
 get i read get pos eq jz scan
 jump lose
+# eat равен 0 или 1, поэтому его можно прибавить к длине.
 shift:
 get len get eat add set len
 get len 1 sub set i
+# Копируем от хвоста к голове, чтобы сохранить ещё не прочитанные позиции.
 copy:
 get i jz head
 get i get i 1 sub read write
 get i 1 sub set i jump copy
+# Записываем голову. За яблоко начисляем очко и проверяем заполнение поля.
 head:
 0 get pos write
 get eat jz loop
 get score 1 add set score
 get len 600 eq jz spawn
 4 set state jump loop
+# Выбираем случайную клетку. Если она занята, проверяем следующую по кругу.
 spawn:
 600 rand set food
 retry:
 0 set i
+# Если прошли все сегменты без совпадений, яблоко можно оставить здесь.
 free:
 get i get len lt jz loop
 get i read get food eq jz advance
 get food 1 add 600 mod set food jump retry
 advance:
 get i 1 add set i jump free
+# Останавливаем движение и сохраняем поле для показа результата.
 lose:
 3 set state jump loop
