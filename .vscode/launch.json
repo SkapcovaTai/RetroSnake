@@ -5,13 +5,15 @@
       "name": "Retro Snake — играть в Edge",
       "type": "msedge",
       "request": "launch",
-      "file": "${workspaceFolder}/dist/RetroSnake.html"
+      "file": "${workspaceFolder}/build/RetroSnake.html",
+      "preLaunchTask": "Retro Snake — собрать из исходников"
     },
     {
       "name": "Retro Snake — играть в Chrome",
       "type": "chrome",
       "request": "launch",
-      "file": "${workspaceFolder}/dist/RetroSnake.html"
+      "file": "${workspaceFolder}/build/RetroSnake.html",
+      "preLaunchTask": "Retro Snake — собрать из исходников"
     }
   ]
 }
